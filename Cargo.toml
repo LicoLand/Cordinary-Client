@@ -4,10 +4,10 @@ version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"
-description = "Standalone Lico Arc endpoint client: runtime, BadTower carrier, ports, and CLI."
-repository = "https://github.com/LicoLand/LicoArc-Client"
+description = "Standalone Cordinary endpoint client: runtime, BadTower carrier, ports, and CLI."
+repository = "https://github.com/LicoLand/Cordinary-Client"
 readme = "docs/README.md"
-keywords = ["licoarc", "protocol", "post-quantum"]
+keywords = ["cordinary", "licoarc", "protocol", "post-quantum"]
 categories = ["cryptography", "network-programming"]
 
 [lib]

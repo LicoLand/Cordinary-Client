@@ -1,6 +1,6 @@
-# LicoArc-Client
+# Cordinary-Client
 
-Standalone Lico Arc endpoint client (`licoarc_client` Rust library and
+Standalone Cordinary endpoint client (`licoarc_client` Rust library and
 `licoarc-client` CLI). It layers a TLS 1.3 mailbox carrier, durable spool and
 receive loop, obligation ledger, and CLI over the pinned `licoarc = "=0.2.0"`
 protocol crate while keeping secret custody, state persistence, trust decisions,

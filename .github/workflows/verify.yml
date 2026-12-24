@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy
-          curl -fsSL "https://raw.githubusercontent.com/LicoLand/LicoArc/e33b151a6d9870b73857f68d333f15010584cc2c/artifacts/v1/licoarc.bundle.json" -o "$RUNNER_TEMP/licoarc.bundle.json"
+          curl -fsSL "https://raw.githubusercontent.com/LicoLand/Cordinary/e33b151a6d9870b73857f68d333f15010584cc2c/artifacts/v1/licoarc.bundle.json" -o "$RUNNER_TEMP/licoarc.bundle.json"
           actual="$(shasum -a 256 "$RUNNER_TEMP/licoarc.bundle.json" | cut -d' ' -f1)"
           test "$actual" = "e47aa234dee48ca3f791c733b2514c93f1e912bce8f5754813879c6b197d6814"
           echo "LICOARC_AUTHORITY_BUNDLE=$RUNNER_TEMP/licoarc.bundle.json" >> "$GITHUB_ENV"
