@@ -21,7 +21,7 @@ of this library.
 Report vulnerabilities privately through GitHub's private vulnerability
 reporting for this repository:
 
-<https://github.com/LicoLand/LicoArc-Client/security/advisories/new>
+<https://github.com/LicoLand/Cordinary-Client/security/advisories/new>
 
 Do not open a public issue for a suspected vulnerability.
 
