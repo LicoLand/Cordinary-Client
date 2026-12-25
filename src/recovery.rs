@@ -4,7 +4,7 @@
 //! restart must never be collapsed into one "session is dead" decision. The
 //! pinned SDK distinguishes the cases itself; this module only classifies them
 //! into the next legal client action, citing the SDK behaviour each rule
-//! mirrors (`src/...` paths inside the pinned `licoarc` package).
+//! mirrors (`src/...` paths inside the pinned `cordinary` package).
 //!
 //! Two rules apply to every case:
 //!

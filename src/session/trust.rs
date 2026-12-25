@@ -10,9 +10,9 @@
 
 use std::collections::BTreeMap;
 
-use licoarc::endpoint::IdentityPublic;
-use licoarc::error::{Error, ErrorCode, Stage};
-use licoarc::state::TrustFacts;
+use cordinary::endpoint::IdentityPublic;
+use cordinary::error::{Error, ErrorCode, Stage};
+use cordinary::state::TrustFacts;
 
 /// Resolves identity key material for explicitly registered identities.
 #[derive(Clone, Debug, Default)]
@@ -66,7 +66,7 @@ impl TrustFacts for StaticTrust {
 
 #[cfg(test)]
 mod tests {
-    use licoarc::provider::ML_DSA_65_PUBLIC_KEY_BYTES;
+    use cordinary::provider::ML_DSA_65_PUBLIC_KEY_BYTES;
 
     use super::*;
 

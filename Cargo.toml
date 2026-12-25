@@ -1,5 +1,5 @@
 [package]
-name = "licoarc-client"
+name = "cordinary-client"
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
@@ -7,19 +7,19 @@ license = "Apache-2.0"
 description = "Standalone Cordinary endpoint client: runtime, BadTower carrier, ports, and CLI."
 repository = "https://github.com/LicoLand/Cordinary-Client"
 readme = "docs/README.md"
-keywords = ["cordinary", "licoarc", "protocol", "post-quantum"]
+keywords = ["cordinary", "protocol", "post-quantum"]
 categories = ["cryptography", "network-programming"]
 
 [lib]
-name = "licoarc_client"
+name = "cordinary_client"
 path = "src/lib.rs"
 
 [[bin]]
-name = "licoarc-client"
+name = "cordinary-client"
 path = "src/main.rs"
 
 [dependencies]
-licoarc = "=0.2.0"
+cordinary = "=0.2.0"
 anyhow = "1.0.98"
 serde = { version = "1.0.219", features = ["derive"] }
 serde_json = "1.0.143"

@@ -3,7 +3,7 @@
 //! This is the client-side consumer of the fixed Candidate. It never decides a
 //! protocol outcome: it calls the SDK entry that owns each decision and records
 //! what that entry verified. Every fact below names the SDK entry that produced
-//! it (`src/...` paths inside the pinned `licoarc` package).
+//! it (`src/...` paths inside the pinned `cordinary` package).
 //!
 //! One inbound unit yields one [`TrustFacts`] binding:
 //!
@@ -37,14 +37,14 @@
 //! come from the session the SDK authenticated, and a capability proxy's command
 //! must re-enter the Graph admission path exactly like any other command.
 
-use licoarc::artifact::VerifiedProtocolLine;
-use licoarc::endpoint::{FirstPacket, IdentityPublic, SessionAccept, TrustedIdentity};
-use licoarc::error::{Error, ErrorCode};
-use licoarc::reliable::{
+use cordinary::artifact::VerifiedProtocolLine;
+use cordinary::endpoint::{FirstPacket, IdentityPublic, SessionAccept, TrustedIdentity};
+use cordinary::error::{Error, ErrorCode};
+use cordinary::reliable::{
     AuthorizedSession, EndpointConfirmation, FinalityState, ReliableState,
     apply_endpoint_confirmation,
 };
-use licoarc::state::{PendingId, TrustFacts as TrustFactsPort};
+use cordinary::state::{PendingId, TrustFacts as TrustFactsPort};
 
 use crate::version::{AcceptedVersion, ProtocolVersion, VersionRefusal};
 
@@ -179,7 +179,7 @@ impl ReplayIdentity {
 /// Everything the SDK verified about one inbound unit, in client vocabulary.
 ///
 /// This is the client's own record of a verification result, not
-/// [`licoarc::state::TrustFacts`] (the caller-owned key-lookup port the SDK
+/// [`cordinary::state::TrustFacts`] (the caller-owned key-lookup port the SDK
 /// resolves an identity through).
 ///
 /// The fields are private and every constructor is fallible on purpose: a fact
@@ -349,7 +349,7 @@ impl core::fmt::Display for InboundRefusal {
 
 impl std::error::Error for InboundRefusal {}
 
-/// The client's consumer of the pinned LicoArc endpoint SDK.
+/// The client's consumer of the pinned Cordinary endpoint SDK.
 ///
 /// It holds exactly one thing: the version this build accepts. Constructing it
 /// initializes no custody backend, starts no listener, and touches no network.
@@ -402,17 +402,17 @@ impl EndpointConsumer {
     #[allow(clippy::too_many_arguments)]
     pub fn accept_handshake<P, C, S>(
         &self,
-        mut endpoint: licoarc::endpoint::Endpoint<licoarc::endpoint::Responder, P, C, S>,
+        mut endpoint: cordinary::endpoint::Endpoint<cordinary::endpoint::Responder, P, C, S>,
         initiator: &TrustedIdentity,
         responder: &IdentityPublic,
         responder_authority: [u8; 32],
         packet: &FirstPacket,
-        clock: &impl licoarc::state::Clock,
+        clock: &impl cordinary::state::Clock,
     ) -> Result<(InboundSession<P, C, S>, SessionAccept), InboundRefusal>
     where
-        P: licoarc::provider::Provider,
-        C: licoarc::state::KeyCustody,
-        S: licoarc::state::AtomicState<licoarc::endpoint::EndpointState>,
+        P: cordinary::provider::Provider,
+        C: cordinary::state::KeyCustody,
+        S: cordinary::state::AtomicState<cordinary::endpoint::EndpointState>,
     {
         let version = ProtocolVersion::restored(
             self.accepted.wire_id(),
@@ -433,16 +433,16 @@ impl EndpointConsumer {
     /// Delegate roster admission and active-device enforcement to the fixed SDK.
     /// Inputs are caller-owned authenticated session facts, not message claims.
     pub fn admit_authority<
-        P: licoarc::provider::DigestProvider + licoarc::provider::SignatureProvider,
+        P: cordinary::provider::DigestProvider + cordinary::provider::SignatureProvider,
     >(
         &self,
         provider: &P,
-        accepted: Option<&licoarc::identity::AcceptedUserAuthority>,
-        session: &licoarc::identity::AuthenticatedAuthoritySession,
+        accepted: Option<&cordinary::identity::AcceptedUserAuthority>,
+        session: &cordinary::identity::AuthenticatedAuthoritySession,
         state: &serde_json::Value,
-        endpoints: &[licoarc::identity::EndpointStateKeys],
-    ) -> Result<licoarc::identity::AcceptedUserAuthority, InboundRefusal> {
-        licoarc::identity::admit_protected_authority_payload(
+        endpoints: &[cordinary::identity::EndpointStateKeys],
+    ) -> Result<cordinary::identity::AcceptedUserAuthority, InboundRefusal> {
+        cordinary::identity::admit_protected_authority_payload(
             provider,
             accepted,
             session,
@@ -523,15 +523,15 @@ impl EndpointConsumer {
 /// An SDK-authenticated inbound session. No public constructor accepts raw
 /// facts, and the endpoint cannot be replaced independently of its identity.
 pub struct InboundSession<P, C, S> {
-    endpoint: licoarc::endpoint::Endpoint<licoarc::endpoint::Responder, P, C, S>,
+    endpoint: cordinary::endpoint::Endpoint<cordinary::endpoint::Responder, P, C, S>,
     facts: TrustFacts,
 }
 
 impl<P, C, S> InboundSession<P, C, S>
 where
-    P: licoarc::provider::Provider,
-    C: licoarc::state::KeyCustody,
-    S: licoarc::state::AtomicState<licoarc::endpoint::EndpointState>,
+    P: cordinary::provider::Provider,
+    C: cordinary::state::KeyCustody,
+    S: cordinary::state::AtomicState<cordinary::endpoint::EndpointState>,
 {
     pub fn facts(&self) -> &TrustFacts {
         &self.facts
@@ -551,7 +551,9 @@ where
     pub fn receive_record(
         &mut self,
         packet: &[u8],
-        fresh_private: Option<licoarc::state::StagedSecretHandle<licoarc::state::X25519Private>>,
+        fresh_private: Option<
+            cordinary::state::StagedSecretHandle<cordinary::state::X25519Private>,
+        >,
     ) -> Result<(TrustFacts, PendingId), InboundRefusal> {
         let pending = self
             .endpoint
@@ -568,7 +570,7 @@ where
     /// caller replace the endpoint the facts name.
     pub fn endpoint_mut(
         &mut self,
-    ) -> &mut licoarc::endpoint::Endpoint<licoarc::endpoint::Responder, P, C, S> {
+    ) -> &mut cordinary::endpoint::Endpoint<cordinary::endpoint::Responder, P, C, S> {
         &mut self.endpoint
     }
 
@@ -580,10 +582,10 @@ where
 
 #[cfg(test)]
 mod tests {
-    use licoarc::reliable::{
+    use cordinary::reliable::{
         ConfirmationOutcome, ConfirmationStage, EndpointConfirmation, FinalityState,
     };
-    use licoarc::state::PendingId;
+    use cordinary::state::PendingId;
 
     use super::{
         AuthorFact, DeviceFact, EndpointConsumer, InboundRefusal, PermissionFact, ReplayIdentity,
@@ -745,9 +747,9 @@ mod tests {
                     true
                 )
                 .unwrap_err(),
-            InboundRefusal::Authentication(licoarc::error::Error::terminal(
-                licoarc::error::ErrorCode::AuthenticationFailed,
-                licoarc::error::Stage::Validation
+            InboundRefusal::Authentication(cordinary::error::Error::terminal(
+                cordinary::error::ErrorCode::AuthenticationFailed,
+                cordinary::error::Stage::Validation
             )),
             "an unauthenticated session refuses the unit"
         );
@@ -825,21 +827,21 @@ mod tests {
     #[test]
     fn reliable_exchange_is_reported_on_its_own() {
         let consumer = EndpointConsumer::new();
-        let state = licoarc::reliable::ReliableState {
+        let state = cordinary::reliable::ReliableState {
             intent_digest: [1; 32],
             route_digest: [2; 32],
             protected_packet_digest: [3; 32],
             retries: 0,
             migrations: 0,
             transitions: 0,
-            outcome: licoarc::reliable::Outcome::Pending,
+            outcome: cordinary::reliable::Outcome::Pending,
         };
 
         let retried = consumer
             .note_exchange(&state, [2; 32], [1; 32], [3; 32])
             .unwrap();
         assert_eq!(retried.retries, 1);
-        assert_eq!(retried.outcome, licoarc::reliable::Outcome::Pending);
+        assert_eq!(retried.outcome, cordinary::reliable::Outcome::Pending);
 
         assert_eq!(
             consumer
@@ -850,8 +852,8 @@ mod tests {
             "the same route may only resend the identical protected packet"
         );
 
-        let completed = licoarc::reliable::ReliableState {
-            outcome: licoarc::reliable::Outcome::EffectCompleted,
+        let completed = cordinary::reliable::ReliableState {
+            outcome: cordinary::reliable::Outcome::EffectCompleted,
             ..state
         };
         assert_eq!(
@@ -878,7 +880,7 @@ mod tests {
                 initiator_user_authority_state_digest: [12; 32],
                 responder_identity_state_digest: [13; 32],
                 responder_user_authority_state_digest: [14; 32],
-                prekey: licoarc::endpoint::PrekeyBundle {
+                prekey: cordinary::endpoint::PrekeyBundle {
                     protocol_line_id: [1; 32],
                     protection_profile_id: [2; 32],
                     responder_identity_state_digest: [13; 32],
@@ -898,7 +900,7 @@ mod tests {
                 initiator_ml_dsa_65_key_id: [24; 32],
                 initiator_ed25519_signature: [25; 64],
                 initiator_ml_dsa_65_signature: vec![26; 4],
-                client_confirm_ciphertext: [27; 36],
+                client_confirm_ciphertext: [27; 38],
                 client_confirm_tag: [28; 16],
             },
             super::SessionAccept {
@@ -995,7 +997,7 @@ mod tests {
     fn the_inbound_schema_is_the_sdks_decoded_message_and_not_raw_wire() {
         use std::collections::BTreeMap;
 
-        use licoarc::messaging::{Message, MessageKind};
+        use cordinary::messaging::{Message, MessageKind};
 
         // Raw bytes are not the client's schema. Only the SDK's closed decoder
         // accepts a message, and it refuses anything outside its own
@@ -1023,7 +1025,7 @@ mod tests {
         message.critical = vec![7];
         assert_eq!(
             message.validate().unwrap_err().code,
-            licoarc::error::ErrorCode::UnknownField
+            cordinary::error::ErrorCode::UnknownField
         );
     }
 
@@ -1040,7 +1042,7 @@ mod tests {
         // The SDK entry owns this decision; the client only supplies the
         // accepted line id and the caller-owned authenticated-session facts.
         let consumer = EndpointConsumer::new();
-        let session = licoarc::identity::AuthenticatedAuthoritySession {
+        let session = cordinary::identity::AuthenticatedAuthoritySession {
             authenticated: false,
             authority_state_digest: [0; 32],
             endpoint_identity_ref: [0; 32],
@@ -1048,7 +1050,7 @@ mod tests {
         };
         let refusal = consumer
             .admit_authority(
-                &licoarc::provider::RustCryptoProvider,
+                &cordinary::provider::RustCryptoProvider,
                 None,
                 &session,
                 &serde_json::json!({}),
@@ -1058,20 +1060,20 @@ mod tests {
         assert_eq!(refusal.code(), "authentication_failed");
         assert_eq!(
             refusal.cause().unwrap().code,
-            licoarc::error::ErrorCode::AuthenticationFailed
+            cordinary::error::ErrorCode::AuthenticationFailed
         );
     }
 
     #[test]
     fn an_inbound_refusal_keeps_the_sdk_cause_and_a_stable_class() {
-        let refusal = InboundRefusal::of(licoarc::error::Error::terminal(
-            licoarc::error::ErrorCode::PrekeyConsumed,
-            licoarc::error::Stage::Validation,
+        let refusal = InboundRefusal::of(cordinary::error::Error::terminal(
+            cordinary::error::ErrorCode::PrekeyConsumed,
+            cordinary::error::Stage::Validation,
         ));
         assert_eq!(refusal.code(), "protocol_refusal");
         assert_eq!(
             refusal.cause().unwrap().code,
-            licoarc::error::ErrorCode::PrekeyConsumed
+            cordinary::error::ErrorCode::PrekeyConsumed
         );
         assert!(refusal.to_string().starts_with("protocol_refusal: "));
         assert!(!refusal.cause().unwrap().retryable);

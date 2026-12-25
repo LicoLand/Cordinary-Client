@@ -1,10 +1,10 @@
 //! Device replacement authority through the pinned SDK's own verification entries.
 //!
-//! This is the client-side consumer of the pinned `licoarc` SDK's replacement
+//! This is the client-side consumer of the pinned `cordinary` SDK's replacement
 //! surface. It never decides a protocol outcome: it calls the SDK entry that
 //! owns the decision and hands back exactly what that entry verified. Every rule
 //! below names the SDK behaviour it mirrors (`src/...` paths inside the
-//! `licoarc` package).
+//! `cordinary` package).
 //!
 //! # What the SDK owns
 //!
@@ -41,12 +41,12 @@
 //! [`ReplacementAdmissionRefusal::NoAdmittedLine`] without borrowing another
 //! source's authority.
 
-use licoarc::identity::{
+use cordinary::identity::{
     AcceptedUserAuthority, AuthenticatedAuthoritySession, EndpointStateKeys,
     admit_protected_authority_payload, apply_user_authority_catch_up,
     validate_user_authority_state,
 };
-use licoarc::provider::RustCryptoProvider;
+use cordinary::provider::RustCryptoProvider;
 use serde_json::Value;
 use std::collections::BTreeSet;
 
@@ -475,7 +475,7 @@ impl SdkReplacementAuthority {
     ///
     /// The decision is the SDK's. This method adds no policy of its own: it
     /// resolves the caller's key sets, calls
-    /// [`licoarc::identity::admit_protected_authority_payload`] with the line's
+    /// [`cordinary::identity::admit_protected_authority_payload`] with the line's
     /// own protocol id, and returns the SDK's accepted authority unchanged.
     pub fn admit(
         &self,
@@ -518,7 +518,7 @@ impl SdkReplacementAuthority {
     /// Admits one authority state that arrived with no authenticated session,
     /// or refuses before any caller-owned effect.
     ///
-    /// The decision is the SDK's: [`licoarc::identity::validate_user_authority_state`]
+    /// The decision is the SDK's: [`cordinary::identity::validate_user_authority_state`]
     /// verifies the signed transition, the epoch chain against the caller's
     /// accepted predecessor and the possession proofs — the record is
     /// self-verifying, which is what a saved recovery credential or an
@@ -564,7 +564,7 @@ impl SdkReplacementAuthority {
     /// refuses before any caller-owned effect.
     ///
     /// A device that was offline across several transitions receives the
-    /// records it missed in order; [`licoarc::identity::apply_user_authority_catch_up`]
+    /// records it missed in order; [`cordinary::identity::apply_user_authority_catch_up`]
     /// validates each against the one it succeeds, from the caller's accepted
     /// predecessor, and returns the tip it verified. An empty chain is refused
     /// by the SDK itself.
@@ -691,22 +691,22 @@ mod tests {
     //!
     //! The record shape, the two-pass signing order and the replacement
     //! possession proof all mirror the SDK's own conformance fixture
-    //! (`src/conformance/executor.rs` in the `licoarc` package). None
+    //! (`src/conformance/executor.rs` in the `cordinary` package). None
     //! of it is a second verifier: every assertion below is made about what
     //! `admit_protected_authority_payload` decided.
     //!
     //! The artifact-dependent cases are `#[ignore]`d on
-    //! `LICOARC_AUTHORITY_BUNDLE`, exactly like the gated cases in
+    //! `CORDINARY_AUTHORITY_BUNDLE`, exactly like the gated cases in
     //! `crate::session::drive`, so an absent authorized bundle is reported as
     //! not run instead of passing silently.
 
     use std::{env, fs};
 
-    use licoarc::identity::{
+    use cordinary::identity::{
         self, AcceptedUserAuthority, authority_signature_input, replacement_possession_input,
         validate_user_authority_state,
     };
-    use licoarc::provider::{DigestProvider, Provider, RustCryptoProvider};
+    use cordinary::provider::{DigestProvider, Provider, RustCryptoProvider};
     use serde_json::{Value, json};
 
     use super::{
@@ -832,7 +832,7 @@ mod tests {
         state: &mut Value,
         pair: &Pair,
         purpose: &str,
-    ) -> Result<(), licoarc::Error> {
+    ) -> Result<(), cordinary::Error> {
         state["authoritySignatures"] = Value::Array(placeholder_signatures(pair, purpose));
         let input = authority_signature_input(provider, state)?;
         state["authoritySignatures"] = Value::Array(signatures(provider, pair, &input, purpose));
@@ -845,16 +845,16 @@ mod tests {
         previous: &Value,
         signer: &Pair,
         transition: &str,
-    ) -> Result<Value, licoarc::Error> {
+    ) -> Result<Value, cordinary::Error> {
         let mut state = previous.clone();
         let epoch = previous
             .get("authorityEpoch")
             .and_then(Value::as_u64)
             .and_then(|value| value.checked_add(1))
             .ok_or_else(|| {
-                licoarc::Error::terminal(
-                    licoarc::ErrorCode::BoundExceeded,
-                    licoarc::Stage::Validation,
+                cordinary::Error::terminal(
+                    cordinary::ErrorCode::BoundExceeded,
+                    cordinary::Stage::Validation,
                 )
             })?;
         state["authorityEpoch"] = json!(epoch);
@@ -1181,8 +1181,9 @@ mod tests {
 
     /// The explicit read-only authority artifact the caller supplied.
     fn authority_bytes() -> Vec<u8> {
-        let path = env::var_os("LICOARC_AUTHORITY_BUNDLE")
-            .expect("LICOARC_AUTHORITY_BUNDLE must name the explicit read-only authority artifact");
+        let path = env::var_os("CORDINARY_AUTHORITY_BUNDLE").expect(
+            "CORDINARY_AUTHORITY_BUNDLE must name the explicit read-only authority artifact",
+        );
         fs::read(path).expect("the explicit authority artifact must be readable")
     }
 
@@ -1281,11 +1282,11 @@ mod tests {
     /// Run it explicitly:
     ///
     /// ```text
-    /// LICOARC_AUTHORITY_BUNDLE=<path> \
-    ///   cargo test -p licoarc-client --lib -- --ignored --nocapture
+    /// CORDINARY_AUTHORITY_BUNDLE=<path> \
+    ///   cargo test -p cordinary-client --lib -- --ignored --nocapture
     /// ```
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_recovery_key_replacement_over_real_keys_is_admitted() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1336,7 +1337,7 @@ mod tests {
 
     /// The same replacement presented to a session the SDK did not authenticate.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn an_unauthenticated_session_never_admits_a_replacement() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1360,7 +1361,7 @@ mod tests {
     /// Re-presenting the accepted state is idempotent: the SDK returns the
     /// accepted authority itself and nothing advances.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn re_presenting_the_accepted_state_admits_it_unchanged() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1380,7 +1381,7 @@ mod tests {
 
     /// A record signed for another subject's authority is refused.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_transition_the_sdk_never_signed_is_refused() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1405,7 +1406,7 @@ mod tests {
     /// The same recovery transition with no session at all: the record is
     /// self-verifying, which is what a saved recovery credential delivers.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_recovery_key_replacement_admits_without_a_session() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1430,7 +1431,7 @@ mod tests {
     /// A genesis alone admits cold, and a missed transition catches up from
     /// the accepted tip through a snapshot chain.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_snapshot_chain_catches_up_the_missed_transition() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1489,7 +1490,7 @@ mod tests {
     /// endpoint in one signed step; the claim that names exactly that change
     /// is the only one the verified record authorizes.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_signed_replacement_authorizes_only_the_change_it_made() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1600,7 +1601,7 @@ mod tests {
     /// The cold paths bind a Revoke claim to the actual verified roster change
     /// and refuse every transition that never made it.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn an_unrelated_signed_transition_authorizes_no_claim() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1777,7 +1778,7 @@ mod tests {
     /// a transition whose verified roster changes leave the pair ambiguous
     /// authorizes no claim.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn an_ambiguous_same_epoch_change_authorizes_no_pair() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1862,7 +1863,7 @@ mod tests {
     /// tip: the pairing is decided on the snapshot that recorded it, and the
     /// destination's required status is still confirmed at the verified tip.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_pruned_source_keeps_the_pairing_the_recording_snapshot_made() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -1961,7 +1962,7 @@ mod tests {
     /// destination is among the endpoints the record's own transition
     /// admitted fresh.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn the_accepted_predecessor_supplies_the_pairing_the_tip_pruned() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -2048,7 +2049,7 @@ mod tests {
     /// accepted predecessor when it is that record — and refuses the
     /// claim when neither preserves it.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_pruned_roster_is_not_evidence_of_the_pair() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -2197,7 +2198,7 @@ mod tests {
     /// is refused instead of binding an already-rostered endpoint as a new
     /// activation.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_restamped_endpoint_is_not_a_new_activation() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -2353,7 +2354,7 @@ mod tests {
     /// claim that pairs it with the retired source is refused — presented
     /// with the retained proof or with the bare record alike.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn the_admission_record_must_prove_the_destination_was_new() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);
@@ -2495,7 +2496,7 @@ mod tests {
     /// whose predecessor is that record has no other evidence the destination
     /// was new.
     #[test]
-    #[ignore = "requires LICOARC_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
+    #[ignore = "requires CORDINARY_AUTHORITY_BUNDLE and real ml-dsa-65 signing"]
     fn a_re_admitted_record_keeps_the_fresh_admission_proof() {
         let provider = RustCryptoProvider;
         let fixture = fixture(&provider);

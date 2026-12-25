@@ -1,11 +1,11 @@
-//! Standalone Lico Arc endpoint client boundary.
+//! Standalone Cordinary endpoint client boundary.
 //!
-//! This crate composes the pinned `licoarc` SDK with caller-owned ports into a
+//! This crate composes the pinned `cordinary` SDK with caller-owned ports into a
 //! runnable endpoint client: admission, port contracts, SDK adapters, verified
 //! peer intake, a BadTower station carrier, and an async runtime.
 //!
-//! The Protocol Line, its definitions, and all cryptography stay with LicoArc
-//! and the LicoArc Rust SDK; this crate decides no protocol outcome of its
+//! The Protocol Line, its definitions, and all cryptography stay with Cordinary
+//! and the Cordinary Rust SDK; this crate decides no protocol outcome of its
 //! own. Secret custody, persistence, trust, timing, and effects remain
 //! caller-owned through [`ports`].
 //!
@@ -98,10 +98,10 @@ pub use version::{
 /// Fixed-revision SDK traits and state used by the endpoint adapters.
 /// Caller port contracts remain SDK-free; adapters consume the same pinned
 /// boundary.
-pub use licoarc::{endpoint, identity, provider, reliable, state};
+pub use cordinary::{endpoint, identity, provider, reliable, state};
 
-pub use licoarc::artifact::{AuthorityBundle, VerifiedProtocolLine};
-pub use licoarc::error::{Error, ErrorCode, Stage};
+pub use cordinary::artifact::{AuthorityBundle, VerifiedProtocolLine};
+pub use cordinary::error::{Error, ErrorCode, Stage};
 
 #[cfg(test)]
 mod tests;

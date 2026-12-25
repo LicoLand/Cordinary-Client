@@ -1,4 +1,4 @@
-//! The standalone `licoarc-client` command line.
+//! The standalone `cordinary-client` command line.
 //!
 //! This slice exposes the carrier directly — the minimal loop two
 //! processes can close over one Station without an endpoint session.
@@ -6,18 +6,18 @@
 //! Commands drive both the endpoint lifecycle and the mailbox transport:
 //!
 //! ```text
-//! licoarc-client enroll --station URL --invitation-file PATH --credentials FILE [--ca PATH]
-//! licoarc-client handle --credentials FILE
-//! licoarc-client send --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
-//! licoarc-client receive --credentials FILE --spool DIR [--follow] [--ca PATH] [--reconnect-initial-ms N] [--reconnect-multiplier N] [--reconnect-cap-ms N]
-//! licoarc-client init --dir DIR --authority BUNDLE
-//! licoarc-client offer --dir DIR --authority BUNDLE --handle TOKEN --sequence N [--from T] [--until T] --authority-digest HEX64 [--out FILE|-]
-//! licoarc-client begin --dir DIR --authority BUNDLE --offer FILE|- --reply-handle TOKEN --authority-digest HEX64 [--out FILE|-]
-//! licoarc-client accept --dir DIR --authority BUNDLE --peer FILE --authority-digest HEX64 --session-handle TOKEN [--in FILE|-] [--out FILE|-]
-//! licoarc-client finish --dir DIR --authority BUNDLE [--in FILE|-]
-//! licoarc-client dispatch --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--out DIR] [--ca PATH]
-//! licoarc-client record-send --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
-//! licoarc-client record-read --dir DIR --role responder|initiator --authority BUNDLE --spool DIR --handle TOKEN --out DIR
+//! cordinary-client enroll --station URL --invitation-file PATH --credentials FILE [--ca PATH]
+//! cordinary-client handle --credentials FILE
+//! cordinary-client send --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
+//! cordinary-client receive --credentials FILE --spool DIR [--follow] [--ca PATH] [--reconnect-initial-ms N] [--reconnect-multiplier N] [--reconnect-cap-ms N]
+//! cordinary-client init --dir DIR --authority BUNDLE
+//! cordinary-client offer --dir DIR --authority BUNDLE --handle TOKEN --sequence N [--from T] [--until T] --authority-digest HEX64 [--out FILE|-]
+//! cordinary-client begin --dir DIR --authority BUNDLE --offer FILE|- --reply-handle TOKEN --authority-digest HEX64 [--out FILE|-]
+//! cordinary-client accept --dir DIR --authority BUNDLE --peer FILE --authority-digest HEX64 --session-handle TOKEN [--in FILE|-] [--out FILE|-]
+//! cordinary-client finish --dir DIR --authority BUNDLE [--in FILE|-]
+//! cordinary-client dispatch --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--out DIR] [--ca PATH]
+//! cordinary-client record-send --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
+//! cordinary-client record-read --dir DIR --role responder|initiator --authority BUNDLE --spool DIR --handle TOKEN --out DIR
 //! ```
 //!
 //! One `--dir` is one endpoint in one role: `custody.index`,
@@ -29,8 +29,8 @@
 //! development certificates; production listeners validate against the
 //! system verifier.
 //!
-use licoarc::provider::{DigestProvider, RustCryptoProvider};
-use licoarc::state::PlaintextReceiver;
+use cordinary::provider::{DigestProvider, RustCryptoProvider};
+use cordinary::state::PlaintextReceiver;
 use std::io::Read;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -73,7 +73,7 @@ pub fn run(arguments: &[String], out: &mut impl Write, err: &mut impl Write) -> 
     let options = match Options::parse(&arguments[2..]) {
         Ok(options) => options,
         Err(message) => {
-            let _ = writeln!(err, "licoarc-client: {message}");
+            let _ = writeln!(err, "cordinary-client: {message}");
             return usage(err);
         }
     };
@@ -81,7 +81,7 @@ pub fn run(arguments: &[String], out: &mut impl Write, err: &mut impl Write) -> 
         return usage(err);
     }
     if let Err(message) = private_output::validate(command, &options) {
-        let _ = writeln!(err, "licoarc-client: {message}");
+        let _ = writeln!(err, "cordinary-client: {message}");
         return Exit::FAILURE;
     }
     // Multi-thread so the spawned mailbox io_loop keeps advancing while the
@@ -93,7 +93,7 @@ pub fn run(arguments: &[String], out: &mut impl Write, err: &mut impl Write) -> 
     {
         Ok(runtime) => runtime,
         Err(error) => {
-            let _ = writeln!(err, "licoarc-client: tokio runtime: {error}");
+            let _ = writeln!(err, "cordinary-client: tokio runtime: {error}");
             return Exit::FAILURE;
         }
     };
@@ -101,7 +101,7 @@ pub fn run(arguments: &[String], out: &mut impl Write, err: &mut impl Write) -> 
     match result {
         Ok(()) => Exit(0),
         Err(message) => {
-            let _ = writeln!(err, "licoarc-client: {message}");
+            let _ = writeln!(err, "cordinary-client: {message}");
             Exit::FAILURE
         }
     }
@@ -109,7 +109,7 @@ pub fn run(arguments: &[String], out: &mut impl Write, err: &mut impl Write) -> 
 
 fn usage(err: &mut impl Write) -> Exit {
     let _ = err.write_all(
-        b"usage:\n  licoarc-client enroll --station URL --invitation-file PATH --credentials FILE [--ca PATH]\n  licoarc-client handle --credentials FILE\n  licoarc-client send --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]\n  licoarc-client receive --credentials FILE --spool DIR [--follow] [--ca PATH] [--reconnect-initial-ms N] [--reconnect-multiplier N] [--reconnect-cap-ms N]\n  licoarc-client init --dir DIR --authority BUNDLE\n  licoarc-client offer --dir DIR --authority BUNDLE --handle TOKEN --sequence N [--from T] [--until T] --authority-digest HEX64 [--out FILE|-]\n  licoarc-client begin --dir DIR --authority BUNDLE --offer FILE|- --reply-handle TOKEN --authority-digest HEX64 [--out FILE|-]\n  licoarc-client accept --dir DIR --authority BUNDLE --peer FILE --authority-digest HEX64 --session-handle TOKEN [--in FILE|-] [--out FILE|-]\n  licoarc-client finish --dir DIR --authority BUNDLE [--in FILE|-]\n  licoarc-client dispatch --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--out DIR] [--ca PATH]\n  licoarc-client record-send --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]\n  licoarc-client record-read --dir DIR --role responder|initiator --authority BUNDLE --spool DIR --handle TOKEN --out DIR\n",
+        b"usage:\n  cordinary-client enroll --station URL --invitation-file PATH --credentials FILE [--ca PATH]\n  cordinary-client handle --credentials FILE\n  cordinary-client send --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]\n  cordinary-client receive --credentials FILE --spool DIR [--follow] [--ca PATH] [--reconnect-initial-ms N] [--reconnect-multiplier N] [--reconnect-cap-ms N]\n  cordinary-client init --dir DIR --authority BUNDLE\n  cordinary-client offer --dir DIR --authority BUNDLE --handle TOKEN --sequence N [--from T] [--until T] --authority-digest HEX64 [--out FILE|-]\n  cordinary-client begin --dir DIR --authority BUNDLE --offer FILE|- --reply-handle TOKEN --authority-digest HEX64 [--out FILE|-]\n  cordinary-client accept --dir DIR --authority BUNDLE --peer FILE --authority-digest HEX64 --session-handle TOKEN [--in FILE|-] [--out FILE|-]\n  cordinary-client finish --dir DIR --authority BUNDLE [--in FILE|-]\n  cordinary-client dispatch --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--out DIR] [--ca PATH]\n  cordinary-client record-send --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]\n  cordinary-client record-read --dir DIR --role responder|initiator --authority BUNDLE --spool DIR --handle TOKEN --out DIR\n",
     );
     Exit::USAGE
 }
@@ -411,7 +411,7 @@ fn authority_digest(options: &Options) -> Result<[u8; 32], String> {
     hex32(&options.require("authority-digest")?)
 }
 
-fn peer_identity(options: &Options) -> Result<licoarc::endpoint::IdentityPublic, String> {
+fn peer_identity(options: &Options) -> Result<cordinary::endpoint::IdentityPublic, String> {
     let path = options.require("peer")?;
     load_peer_identity(Path::new(&path)).map_err(|error| format!("--peer {path}: {error}"))
 }
@@ -623,7 +623,7 @@ impl PlaintextReceiver for PlaintextSink<'_> {
         match &self.dir {
             Some(dir) => {
                 std::fs::create_dir_all(dir).map_err(|_| failed())?;
-                let digest = licoarc::provider::fixed_provider().sha256(plaintext);
+                let digest = cordinary::provider::fixed_provider().sha256(plaintext);
                 crate::providers::fs::write_atomic(
                     &dir.join(format!("{}.record", hex(&digest))),
                     plaintext,
@@ -639,7 +639,7 @@ impl PlaintextReceiver for PlaintextSink<'_> {
 /// packet-shaped here.
 struct NoEffects;
 
-impl licoarc::state::ApplicationEffects for NoEffects {
+impl cordinary::state::ApplicationEffects for NoEffects {
     fn apply(&mut self, _effect: &[u8]) -> Result<(), Error> {
         Err(Error::terminal(
             crate::ErrorCode::ProviderFailure,
@@ -720,14 +720,14 @@ fn flush_pending(
 /// stage through the drive's custody (the same `Rc`-shared index the
 /// endpoint resolves) and retry once.
 fn send_record_maybe_bootstrap<R, C, S>(
-    endpoint: &mut licoarc::endpoint::Endpoint<R, RustCryptoProvider, C, S>,
+    endpoint: &mut cordinary::endpoint::Endpoint<R, RustCryptoProvider, C, S>,
     mut custody: FileCustody<RustCryptoProvider>,
     plaintext: &[u8],
-) -> Result<licoarc::state::PendingId, String>
+) -> Result<cordinary::state::PendingId, String>
 where
-    R: licoarc::endpoint::Role,
-    C: licoarc::state::KeyCustody,
-    S: licoarc::state::AtomicState<licoarc::endpoint::EndpointState>,
+    R: cordinary::endpoint::Role,
+    C: cordinary::state::KeyCustody,
+    S: cordinary::state::AtomicState<cordinary::endpoint::EndpointState>,
 {
     match endpoint.send_record(plaintext, None) {
         Err(error) if error.code == crate::ErrorCode::InvalidTransition => {
@@ -737,8 +737,8 @@ where
             endpoint
                 .send_record(
                     plaintext,
-                    Some(licoarc::state::StagedSecretHandle::<
-                        licoarc::state::X25519Private,
+                    Some(cordinary::state::StagedSecretHandle::<
+                        cordinary::state::X25519Private,
                     >::from_custody_token(
                         staged.custody_token()
                     )),
@@ -877,7 +877,7 @@ fn report(out: &mut impl Write, received: usize, refused: usize) -> Result<(), S
 }
 
 fn read_spool<R, C, S>(
-    endpoint: &mut licoarc::endpoint::Endpoint<R, RustCryptoProvider, C, S>,
+    endpoint: &mut cordinary::endpoint::Endpoint<R, RustCryptoProvider, C, S>,
     mut custody: FileCustody<RustCryptoProvider>,
     spool: &Spool,
     stored: &[(u64, PathBuf)],
@@ -885,9 +885,9 @@ fn read_spool<R, C, S>(
     out: &mut dyn Write,
 ) -> Result<(usize, usize), String>
 where
-    R: licoarc::endpoint::Role,
-    C: licoarc::state::KeyCustody,
-    S: licoarc::state::AtomicState<licoarc::endpoint::EndpointState>,
+    R: cordinary::endpoint::Role,
+    C: cordinary::state::KeyCustody,
+    S: cordinary::state::AtomicState<cordinary::endpoint::EndpointState>,
 {
     // A peer's first send rotates the DH ratchet — every record may need a
     // fresh staged X25519 from the endpoint's own custody (shared handle).
@@ -896,7 +896,7 @@ where
             .stage(crate::ports::CustodyPurpose::X25519Private)
             .ok()
             .map(|handle| {
-                licoarc::state::StagedSecretHandle::<licoarc::state::X25519Private>::from_custody_token(
+                cordinary::state::StagedSecretHandle::<cordinary::state::X25519Private>::from_custody_token(
                     handle.custody_token(),
                 )
             })

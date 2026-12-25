@@ -4,7 +4,7 @@
 //! artifact that is not the Candidate leaves every caller-owned port untouched,
 //! and the custody adapter resolves a purpose only through the caller's own
 //! store. The artifact-accepting branch needs the authorized bundle and is
-//! exercised by the `#[ignore]`d `LICOARC_AUTHORITY_BUNDLE` cases elsewhere in
+//! exercised by the `#[ignore]`d `CORDINARY_AUTHORITY_BUNDLE` cases elsewhere in
 //! this crate instead.
 
 use std::cell::RefCell;
@@ -351,7 +351,7 @@ fn spine() -> (
         ProtocolWorkSetup::new(
             // Not the fixed Candidate: the most the SDK can do with these bytes
             // is refuse them.
-            br#"{"artifactVersion":"licoarc.bundle.v1"}"#.to_vec(),
+            br#"{"artifactVersion":"cordinary.bundle.v1"}"#.to_vec(),
             custody,
             handles,
             state,
@@ -388,7 +388,7 @@ fn a_refused_artifact_leaves_every_caller_owned_port_untouched() {
     // normalized, or synthesized on the way in.
     assert_eq!(
         supplied,
-        br#"{"artifactVersion":"licoarc.bundle.v1"}"#.to_vec()
+        br#"{"artifactVersion":"cordinary.bundle.v1"}"#.to_vec()
     );
 }
 
@@ -750,7 +750,7 @@ mod replacement_composition {
             binding(),
             ReplacementAdmission {
                 predecessor: Some(crate::ReplacementPredecessor::new(
-                    licoarc::identity::AcceptedUserAuthority {
+                    cordinary::identity::AcceptedUserAuthority {
                         state: json!({}),
                         user_identity_ref: [0; 32],
                         authority_epoch: 4,
@@ -858,7 +858,7 @@ mod replacement_composition {
             binding(),
             ColdAdmission {
                 predecessor: Some(ReplacementPredecessor::new(
-                    licoarc::identity::AcceptedUserAuthority {
+                    cordinary::identity::AcceptedUserAuthority {
                         state: json!({}),
                         user_identity_ref: [0; 32],
                         authority_epoch: 4,

@@ -1,7 +1,7 @@
 //! Admission of one explicitly supplied Protocol Line authority artifact.
 //!
 //! Protocol definition, line identity, source closure, and every algorithm
-//! belong to LicoArc and its Rust SDK. This crate owns only the caller-side
+//! belong to Cordinary and its Rust SDK. This crate owns only the caller-side
 //! boundary: it hands the caller's exact bytes to the SDK and accepts only what
 //! the SDK verifies as the fixed Candidate. There is no second parser, no
 //! crate-level digest gate, and no line this crate or its caller can mint,
@@ -9,8 +9,8 @@
 
 use core::fmt;
 
-use licoarc::artifact::{AuthorityBundle, VerifiedProtocolLine};
-use licoarc::error::Error;
+use cordinary::artifact::{AuthorityBundle, VerifiedProtocolLine};
+use cordinary::error::Error;
 
 /// Stable code reported for every refused authority artifact.
 pub const AUTHORIZATION_REQUIRED: &str = "authorization_required";

@@ -18,9 +18,9 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use licoarc::endpoint::{IdentityPublic, IdentitySigningHandles};
-use licoarc::provider::{Provider, fixed_sha256};
-use licoarc::state::SecretHandle;
+use cordinary::endpoint::{IdentityPublic, IdentitySigningHandles};
+use cordinary::provider::{Provider, fixed_sha256};
+use cordinary::state::SecretHandle;
 use serde::{Deserialize, Serialize};
 
 use crate::ports::{CustodyPurpose, KeyCustody, PortFailure};
@@ -240,7 +240,7 @@ impl PeerIdentityFile {
 
 /// A caller-owned key label: deterministic and domain-separated per purpose.
 fn key_id(purpose: &[u8], public: &[u8]) -> [u8; 32] {
-    let mut preimage = b"licoarc-client.identity-key.v1\0".to_vec();
+    let mut preimage = b"cordinary-client.identity-key.v1\0".to_vec();
     preimage.extend_from_slice(purpose);
     preimage.push(0);
     preimage.extend_from_slice(public);
@@ -254,7 +254,7 @@ fn state_digest(
     ed25519_public: &[u8; 32],
     ml_dsa_65_public: &[u8],
 ) -> [u8; 32] {
-    let mut preimage = b"licoarc-client.identity-state.v1\0".to_vec();
+    let mut preimage = b"cordinary-client.identity-state.v1\0".to_vec();
     preimage.extend_from_slice(&ed25519_key_id);
     preimage.extend_from_slice(&ml_dsa_65_key_id);
     preimage.extend_from_slice(ed25519_public);
@@ -297,7 +297,7 @@ fn unhex(text: &str) -> Option<Vec<u8>> {
 mod tests {
     use std::path::PathBuf;
 
-    use licoarc::provider::fixed_provider;
+    use cordinary::provider::fixed_provider;
 
     use super::*;
 
@@ -318,7 +318,7 @@ mod tests {
     fn temp() -> TempDir {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let path = std::env::temp_dir().join(format!(
-            "licoarc-client-identity-{}-{}",
+            "cordinary-client-identity-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));

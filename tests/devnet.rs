@@ -7,12 +7,12 @@
 //!
 //! The test is gated on its environment:
 //!
-//! - `LICOARC_AUTHORITY_BUNDLE` — one authority bundle artifact;
-//! - `LICOARC_DEVNET_STATION` — the Station origin, e.g.
+//! - `CORDINARY_AUTHORITY_BUNDLE` — one authority bundle artifact;
+//! - `CORDINARY_DEVNET_STATION` — the Station origin, e.g.
 //!   `wss://station.example.invalid`;
-//! - `LICOARC_DEVNET_CA` — PEM file added to the trust roots for the
+//! - `CORDINARY_DEVNET_CA` — PEM file added to the trust roots for the
 //!   development certificate;
-//! - `LICOARC_DEVNET_INVITATIONS` — directory containing
+//! - `CORDINARY_DEVNET_INVITATIONS` — directory containing
 //!   `responder.invitation` and `initiator.invitation` token files.
 //!
 //! The flow: both endpoints enroll and bind; the responder offers on its own
@@ -22,9 +22,9 @@
 
 use std::path::{Path, PathBuf};
 
-use licoarc::provider::RustCryptoProvider;
-use licoarc::state::{ApplicationEffects, PlaintextReceiver};
-use licoarc_client::{
+use cordinary::provider::RustCryptoProvider;
+use cordinary::state::{ApplicationEffects, PlaintextReceiver};
+use cordinary_client::{
     AuthorityInput, Clock, Credentials, EndpointConsumer, EndpointSink, Error, Event, FileCustody,
     HandleToken, InitiatorDrive, LocalIdentity, MailboxClient, PacketCarrierAdapter, PacketSink,
     PairingOffer, PortFailure, ResponderDrive, StaticTrust, SystemClock, Transport,
@@ -39,11 +39,11 @@ struct Config {
 }
 
 fn env_config() -> Option<Config> {
-    let invitations = std::env::var_os("LICOARC_DEVNET_INVITATIONS")?;
+    let invitations = std::env::var_os("CORDINARY_DEVNET_INVITATIONS")?;
     Some(Config {
-        origin: std::env::var("LICOARC_DEVNET_STATION").ok()?,
-        ca: PathBuf::from(std::env::var_os("LICOARC_DEVNET_CA")?),
-        authority: PathBuf::from(std::env::var_os("LICOARC_AUTHORITY_BUNDLE")?),
+        origin: std::env::var("CORDINARY_DEVNET_STATION").ok()?,
+        ca: PathBuf::from(std::env::var_os("CORDINARY_DEVNET_CA")?),
+        authority: PathBuf::from(std::env::var_os("CORDINARY_AUTHORITY_BUNDLE")?),
         invitations: PathBuf::from(invitations),
     })
 }
@@ -105,7 +105,7 @@ fn temp() -> TempDir {
     let mut bytes = [0_u8; 8];
     getrandom::fill(&mut bytes).unwrap();
     let path = std::env::temp_dir().join(format!(
-        "licoarc-devnet-{}-{}",
+        "cordinary-devnet-{}-{}",
         std::process::id(),
         u64::from_be_bytes(bytes)
     ));
@@ -157,7 +157,7 @@ impl Transport for RuntimeCarrier<'_> {
 #[test]
 fn pairing_over_a_real_station_moves_a_record() {
     let Some(config) = env_config() else {
-        eprintln!("LICOARC_DEVNET_* unset: skipping devnet acceptance");
+        eprintln!("CORDINARY_DEVNET_* unset: skipping devnet acceptance");
         return;
     };
     let bundle = std::fs::read(&config.authority).expect("authority bundle readable");
@@ -340,15 +340,15 @@ fn pairing_over_a_real_station_moves_a_record() {
     // The responder's first send needs a fresh X25519 for the DH ratchet
     // step (`bootstrap_private`) — its sending chain starts empty.
     let staged = responder_custody_drive
-        .stage(licoarc_client::CustodyPurpose::X25519Private)
+        .stage(cordinary_client::CustodyPurpose::X25519Private)
         .unwrap();
     let pending = responder
         .endpoint()
         .unwrap()
         .send_record(
             b"devnet-reply",
-            Some(licoarc_client::state::StagedSecretHandle::<
-                licoarc_client::state::X25519Private,
+            Some(cordinary_client::state::StagedSecretHandle::<
+                cordinary_client::state::X25519Private,
             >::from_custody_token(staged.custody_token())),
         )
         .unwrap();
@@ -375,11 +375,11 @@ fn pairing_over_a_real_station_moves_a_record() {
         let mut sink =
             EndpointSink::with_fresh(initiator.endpoint().unwrap(), received.clone(), move || {
                 initiator_custody_drive
-                    .stage(licoarc_client::CustodyPurpose::X25519Private)
+                    .stage(cordinary_client::CustodyPurpose::X25519Private)
                     .ok()
                     .map(|handle| {
-                        licoarc_client::state::StagedSecretHandle::<
-                            licoarc_client::state::X25519Private,
+                        cordinary_client::state::StagedSecretHandle::<
+                            cordinary_client::state::X25519Private,
                         >::from_custody_token(handle.custody_token())
                     })
             });

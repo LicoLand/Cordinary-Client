@@ -1,11 +1,11 @@
-//! The Lico Arc mailbox transport carrier over a BadTower-compatible Station.
+//! The Cordinary mailbox transport carrier over a BadTower-compatible Station.
 //!
-//! The wire contract is the LicoArc `licoarc.mailbox-transport.v1` Candidate
-//! profile: a TLS 1.3 WebSocket with the `licoarc.mailbox.v1` subprotocol,
+//! The wire contract is the Cordinary `cordinary.mailbox-transport.v1` Candidate
+//! profile: a TLS 1.3 WebSocket with the `cordinary.mailbox.v1` subprotocol,
 //! deterministic-CBOR frames, at-least-once delivery until ACK, and permanent
 //! mailbox storage until ACK or revocation. This crate does not define that
-//! contract; frame encoding and bounds are the pinned `licoarc` SDK's
-//! (`licoarc::transport`).
+//! contract; frame encoding and bounds are the pinned `cordinary` SDK's
+//! (`cordinary::transport`).
 //!
 //! What this module owns:
 //!

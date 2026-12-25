@@ -3,7 +3,7 @@
 //! This module declares the caller-owned vocabulary for replacing a device's
 //! endpoint identity. It has no dependencies, so no SDK type appears below: the
 //! signed transition, the new-device possession proof and the accepted authority
-//! are verified by the pinned `licoarc` SDK and reach this vocabulary only
+//! are verified by the pinned `cordinary` SDK and reach this vocabulary only
 //! through [`crate::replacement_admission`]. This module fixes what the client must
 //! *bind* before that adapter is allowed to admit anything, and what it must
 //! refuse when it cannot.
@@ -101,7 +101,7 @@ impl AuthoritySource {
 
 /// The four things one replacement request is about.
 ///
-/// Every field is hex text, in the same encoding the LicoArc authority record
+/// Every field is hex text, in the same encoding the Cordinary authority record
 /// uses, so the binding can be compared against the SDK-verified record without
 /// a second identity dialect. A caller constructs one from the request it is
 /// serving, and the adapter refuses any verified authority that names a

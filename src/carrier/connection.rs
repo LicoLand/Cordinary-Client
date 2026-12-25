@@ -3,7 +3,7 @@
 //! One connection carries the whole mailbox contract: CHALLENGE → HELLO →
 //! READY at open, multiplexed SEND/RESULT lanes (at most 16 outstanding),
 //! DELIVER/ACK pull, DRAINED, and the keepalive Ping cadence. All protocol
-//! framing is the SDK's `licoarc::transport` codec; the socket only moves
+//! framing is the SDK's `cordinary::transport` codec; the socket only moves
 //! bounded binary frames.
 
 use std::collections::HashMap;
@@ -21,8 +21,8 @@ use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::handshake::client::generate_key;
 use tokio_tungstenite::tungstenite::protocol::CloseFrame;
 
-use licoarc::provider::{SignatureProvider, fixed_provider};
-use licoarc::transport::{
+use cordinary::provider::{SignatureProvider, fixed_provider};
+use cordinary::transport::{
     ClientFrame, FailureClass, MAX_OUTSTANDING_SENDS, MAX_PACKET_BYTES, StationFrame,
 };
 
@@ -30,8 +30,8 @@ use super::credentials::Credentials;
 use super::token::HandleToken;
 
 /// The required WebSocket subprotocol.
-pub const SUBPROTOCOL: &str = "licoarc.mailbox.v1";
-const HELLO_CONTEXT: &[u8] = b"licoarc-mailbox-hello-v1";
+pub const SUBPROTOCOL: &str = "cordinary.mailbox.v1";
+const HELLO_CONTEXT: &[u8] = b"cordinary-mailbox-hello-v1";
 const KEEPALIVE_MS: u64 = 30_000;
 
 /// Why a station exchange failed.
@@ -379,8 +379,8 @@ async fn io_loop(
                         Ok(StationFrame::Result { request_id, outcome, failure_class, retry_after_ms }) => {
                             let slot = pending.lock().ok().and_then(|mut table| table.remove(&request_id));
                             let result = match outcome {
-                                licoarc::transport::TransportOutcome::Accepted => Ok(()),
-                                licoarc::transport::TransportOutcome::Rejected => Err(StationError::Rejected {
+                                cordinary::transport::TransportOutcome::Accepted => Ok(()),
+                                cordinary::transport::TransportOutcome::Rejected => Err(StationError::Rejected {
                                     failure: failure_class.unwrap_or(FailureClass::InvalidRequest),
                                 }),
                                 _ => Err(StationError::Transient {

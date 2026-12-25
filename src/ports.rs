@@ -1,10 +1,10 @@
-//! Consumer-owned ports the client adapter must supply to the pinned LicoArc SDK.
+//! Consumer-owned ports the client adapter must supply to the pinned Cordinary SDK.
 //!
 //! The consumer owns custody, persistence, time, and transport; the SDK owns
 //! the protocol. These traits are the caller side of that split, reduced from
-//! the caller-owned requirements the pinned `licoarc` SDK actually declares.
+//! the caller-owned requirements the pinned `cordinary` SDK actually declares.
 //! Every item cites the SDK source it mirrors (`src/...` paths inside the
-//! `licoarc` package):
+//! `cordinary` package):
 //!
 //! | port | SDK requirement |
 //! | --- | --- |
