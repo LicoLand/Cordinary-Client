@@ -2,7 +2,7 @@
 //!
 //! The caller owns key custody, durable state, time, and packet transport;
 //! [`crate::ports`] declares exactly those four as
-//! consumer-owned traits, and the pinned LicoArc SDK declares its own
+//! consumer-owned traits, and the pinned Cordinary SDK declares its own
 //! `KeyCustody`, `AtomicState`, `Clock`, and `PacketCarrier` for the same four
 //! capabilities. This module is the one composition point between them: each
 //! adapter below implements the SDK's trait by delegating to the caller's port
@@ -26,7 +26,7 @@
 //!   [`crate::TrustFacts`], whose constructors are private
 //!   and fallible; nothing here can mint, relabel, or edit one.
 //!
-//! The SDK is the pinned `licoarc` dependency, re-exported at the crate root
+//! The SDK is the pinned `cordinary` dependency, re-exported at the crate root
 //! ([`crate::endpoint`], [`crate::state`], and siblings), so this module names
 //! the fixed SDK boundary in `crate::` terms everywhere.
 

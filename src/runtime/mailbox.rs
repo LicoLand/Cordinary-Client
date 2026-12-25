@@ -163,7 +163,7 @@ async fn drive<S: PacketSink>(
                 }
                 Verdict::Defer => {
                     return DriveOutcome::Fatal(StationError::Transient {
-                        failure: licoarc::transport::FailureClass::InternalUnavailable,
+                        failure: cordinary::transport::FailureClass::InternalUnavailable,
                         retry_after: None,
                     });
                 }

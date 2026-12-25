@@ -7,10 +7,10 @@
 //! SDK may need. The sink decides no verdict of its own — the SDK commits or
 //! refuses, and the settlement mirrors that fact.
 
-use licoarc::endpoint::{Endpoint, EndpointState, Role};
-use licoarc::error::Error;
-use licoarc::provider::Provider;
-use licoarc::state::{
+use cordinary::endpoint::{Endpoint, EndpointState, Role};
+use cordinary::error::Error;
+use cordinary::provider::Provider;
+use cordinary::state::{
     AtomicState, KeyCustody, PendingId, PlaintextReceiver, StagedSecretHandle, X25519Private,
 };
 
@@ -77,9 +77,9 @@ pub struct SessionSink<'a, P, C, S, F> {
 
 impl<'a, P, C, S, F> SessionSink<'a, P, C, S, F>
 where
-    P: licoarc::provider::Provider,
+    P: cordinary::provider::Provider,
     C: KeyCustody,
-    S: licoarc::state::AtomicState<licoarc::endpoint::EndpointState>,
+    S: cordinary::state::AtomicState<cordinary::endpoint::EndpointState>,
     F: FreshPrivate,
 {
     /// Feeds records to `session`; `fresh` supplies the staged bootstrap
@@ -108,9 +108,9 @@ where
 
 impl<P, C, S, F> PacketSink for SessionSink<'_, P, C, S, F>
 where
-    P: licoarc::provider::Provider,
+    P: cordinary::provider::Provider,
     C: KeyCustody,
-    S: licoarc::state::AtomicState<licoarc::endpoint::EndpointState>,
+    S: cordinary::state::AtomicState<cordinary::endpoint::EndpointState>,
     F: FreshPrivate,
 {
     fn accept(&mut self, _sequence: u64, _handle: HandleToken, packet: &[u8]) -> Verdict {

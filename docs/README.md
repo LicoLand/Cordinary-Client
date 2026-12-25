@@ -1,16 +1,16 @@
 # Cordinary-Client
 
-Standalone Cordinary endpoint client (`licoarc_client` Rust library and
-`licoarc-client` CLI). It layers a TLS 1.3 mailbox carrier, durable spool and
-receive loop, obligation ledger, and CLI over the pinned `licoarc = "=0.2.0"`
+Standalone Cordinary endpoint client (`cordinary_client` Rust library and
+`cordinary-client` CLI). It layers a TLS 1.3 mailbox carrier, durable spool and
+receive loop, obligation ledger, and CLI over the pinned `cordinary = "=0.2.0"`
 protocol crate while keeping secret custody, state persistence, trust decisions,
 and application effects behind caller-owned [`ports`](../src/ports.rs).
 
 ## Modules
 
-- `admission` — fail-closed admission of a supplied `licoarc` authority bundle.
-- `carrier` — `licoarc.mailbox-transport.v1` Station carrier: TLS 1.3 WebSocket
-  with the `licoarc.mailbox.v1` subprotocol carrying the eight deterministic-CBOR
+- `admission` — fail-closed admission of a supplied `cordinary` authority bundle.
+- `carrier` — `cordinary.mailbox-transport.v1` Station carrier: TLS 1.3 WebSocket
+  with the `cordinary.mailbox.v1` subprotocol carrying the eight deterministic-CBOR
   frames (`CHALLENGE`/`READY`, `HELLO`, `SEND`/`RESULT`, `DELIVER`/`ACK`,
   `DRAINED`), admission credentials, multiplexed sends, and keepalive.
 - `runtime` — receive loop (`DELIVER` → sink verdict → `ACK`, jittered
@@ -31,17 +31,17 @@ callers supply the payload type and persist records in their own storage.
 An admitted obligation stays owed until the peer accepts delivery.
 
 The serialized schema tag `DURABLE_OBLIGATION_SCHEMA` is
-`licoarc.endpoint-obligations.v1` (superseding the `licoup.*` tag from `0.2.0`;
+`cordinary.endpoint-obligations.v1` (superseding the legacy pre-rebrand tag;
 records with the older tag are not read as this schema). Readers validate the
 tag with `schema_matches` or `from_durable_record` before recovering owed items.
 
 ## CLI
 
 ```text
-licoarc-client enroll  --station URL --invitation-file PATH --credentials FILE [--ca PATH]
-licoarc-client handle  --credentials FILE
-licoarc-client send    --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
-licoarc-client receive --credentials FILE --spool DIR [--follow] [--ca PATH] [--reconnect-initial-ms N] [--reconnect-multiplier N] [--reconnect-cap-ms N]
+cordinary-client enroll  --station URL --invitation-file PATH --credentials FILE [--ca PATH]
+cordinary-client handle  --credentials FILE
+cordinary-client send    --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
+cordinary-client receive --credentials FILE --spool DIR [--follow] [--ca PATH] [--reconnect-initial-ms N] [--reconnect-multiplier N] [--reconnect-cap-ms N]
 ```
 
 Two endpoints close the transport loop over one Station: `enroll` turns a
@@ -56,14 +56,14 @@ development trust root for a locally operated Station.
 Endpoint sessions run over the same carrier:
 
 ```text
-licoarc-client init        --dir DIR --authority BUNDLE
-licoarc-client offer       --dir DIR --authority BUNDLE --handle TOKEN --sequence N [--from T] [--until T] --authority-digest HEX64 [--out FILE|-]
-licoarc-client begin       --dir DIR --authority BUNDLE --offer FILE|- --reply-handle TOKEN --authority-digest HEX64 [--out FILE|-]
-licoarc-client accept      --dir DIR --authority BUNDLE --peer FILE --authority-digest HEX64 --session-handle TOKEN [--in FILE|-] [--out FILE|-]
-licoarc-client finish      --dir DIR --authority BUNDLE [--in FILE|-]
-licoarc-client dispatch    --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--out DIR] [--ca PATH]
-licoarc-client record-send --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
-licoarc-client record-read --dir DIR --role responder|initiator --authority BUNDLE --spool DIR --handle TOKEN --out DIR
+cordinary-client init        --dir DIR --authority BUNDLE
+cordinary-client offer       --dir DIR --authority BUNDLE --handle TOKEN --sequence N [--from T] [--until T] --authority-digest HEX64 [--out FILE|-]
+cordinary-client begin       --dir DIR --authority BUNDLE --offer FILE|- --reply-handle TOKEN --authority-digest HEX64 [--out FILE|-]
+cordinary-client accept      --dir DIR --authority BUNDLE --peer FILE --authority-digest HEX64 --session-handle TOKEN [--in FILE|-] [--out FILE|-]
+cordinary-client finish      --dir DIR --authority BUNDLE [--in FILE|-]
+cordinary-client dispatch    --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--out DIR] [--ca PATH]
+cordinary-client record-send --dir DIR --role responder|initiator --authority BUNDLE --credentials FILE --handle TOKEN [--file PATH|-] [--ca PATH]
+cordinary-client record-read --dir DIR --role responder|initiator --authority BUNDLE --spool DIR --handle TOKEN --out DIR
 ```
 
 `init` mints the endpoint identity into `--dir` (private custody index plus

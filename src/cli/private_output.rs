@@ -99,7 +99,7 @@ mod tests {
             let mut suffix = [0_u8; 8];
             getrandom::fill(&mut suffix).expect("scratch entropy");
             let root = std::env::temp_dir().join(format!(
-                "licoarc-private-output-{tag}-{:016x}",
+                "cordinary-private-output-{tag}-{:016x}",
                 u64::from_ne_bytes(suffix),
             ));
             std::fs::create_dir(&root).expect("fresh scratch root");
@@ -152,7 +152,7 @@ mod tests {
     }
 
     fn argv(command: &str, pairs: &[(&str, &Path)]) -> Vec<String> {
-        let mut arguments = vec!["licoarc-client".to_owned(), command.to_owned()];
+        let mut arguments = vec!["cordinary-client".to_owned(), command.to_owned()];
         for (name, value) in pairs {
             arguments.push(format!("--{name}"));
             arguments.push(

@@ -1,7 +1,7 @@
 # Security Policy
 
-Every protocol and cryptographic decision is delegated to the pinned `licoarc`
-crate. `licoarc-client` enforces `#![forbid(unsafe_code)]`, rejects plaintext
+Every protocol and cryptographic decision is delegated to the pinned `cordinary`
+crate. `cordinary-client` enforces `#![forbid(unsafe_code)]`, rejects plaintext
 transports for the mailbox carrier, writes credential, custody, and checkpoint
 files with mode `0600` on Unix, and uses zeroizing buffers for in-memory
 custody keys and mailbox credentials.

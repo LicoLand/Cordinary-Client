@@ -118,7 +118,7 @@ where
 mod tests {
     use std::path::{Path, PathBuf};
 
-    use licoarc::provider::fixed_provider;
+    use cordinary::provider::fixed_provider;
 
     use super::MemoryState;
     use crate::ports::{
@@ -132,7 +132,7 @@ mod tests {
         fn fresh() -> Self {
             static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
             let path = std::env::temp_dir().join(format!(
-                "licoarc-client-mem-{}-{}",
+                "cordinary-client-mem-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             ));
@@ -152,7 +152,7 @@ mod tests {
 
     fn store() -> (
         Dir,
-        MemoryState<u64, PendingItem, impl licoarc::provider::Provider>,
+        MemoryState<u64, PendingItem, impl cordinary::provider::Provider>,
     ) {
         let dir = Dir::fresh();
         let custody = FileCustody::open(dir.path(), fixed_provider()).unwrap();

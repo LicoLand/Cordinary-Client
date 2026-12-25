@@ -13,9 +13,9 @@
 
 use std::collections::BTreeMap;
 
-use licoarc::encoding::{self, CborValue};
-use licoarc::endpoint::{IdentityPublic, PrekeyBundle};
-use licoarc::provider::{
+use cordinary::encoding::{self, CborValue};
+use cordinary::endpoint::{IdentityPublic, PrekeyBundle};
+use cordinary::provider::{
     ML_DSA_65_PUBLIC_KEY_BYTES, ML_DSA_65_SIGNATURE_BYTES, ML_KEM_768_PUBLIC_KEY_BYTES,
 };
 
@@ -240,7 +240,7 @@ impl PairingOffer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use licoarc::provider::{
+    use cordinary::provider::{
         ML_DSA_65_PUBLIC_KEY_BYTES, ML_DSA_65_SIGNATURE_BYTES, ML_KEM_768_PUBLIC_KEY_BYTES,
     };
 

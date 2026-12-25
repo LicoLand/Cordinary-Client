@@ -17,7 +17,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use licoarc::provider::{AgreementProvider, SignatureProvider};
+use cordinary::provider::{AgreementProvider, SignatureProvider};
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
@@ -627,14 +627,14 @@ where
 
 #[cfg(test)]
 mod tests {
-    use licoarc::provider::fixed_provider;
+    use cordinary::provider::fixed_provider;
 
     use super::FileCustody;
     use crate::ports::{CustodyPurpose, KeyCustody, KeyMutation};
 
     fn custody() -> (
         temp_dir::TempDir,
-        FileCustody<impl licoarc::provider::Provider>,
+        FileCustody<impl cordinary::provider::Provider>,
     ) {
         let dir = temp_dir::dir();
         let custody = FileCustody::open(dir.path(), fixed_provider()).unwrap();
@@ -657,7 +657,7 @@ mod tests {
         pub fn dir() -> TempDir {
             static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
             let path = std::env::temp_dir().join(format!(
-                "licoarc-client-test-{}-{}",
+                "cordinary-client-test-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             ));

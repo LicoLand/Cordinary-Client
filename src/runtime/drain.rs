@@ -10,10 +10,10 @@
 //! that must re-drive the same committed item, which is what the next pass
 //! does.
 
-use licoarc::endpoint::{Endpoint, EndpointState, Role};
-use licoarc::error::Error;
-use licoarc::provider::Provider;
-use licoarc::state::{
+use cordinary::endpoint::{Endpoint, EndpointState, Role};
+use cordinary::error::Error;
+use cordinary::provider::Provider;
+use cordinary::state::{
     ApplicationEffects, AtomicState, KeyCustody, PacketCarrier, PendingId, PendingItem,
     PendingKind, PlaintextReceiver,
 };
@@ -140,12 +140,12 @@ where
 
 #[cfg(test)]
 mod tests {
-    use licoarc::error::{ErrorCode, Stage};
-    use licoarc::state::PendingItem;
+    use cordinary::error::{ErrorCode, Stage};
+    use cordinary::state::PendingItem;
 
     use super::{DrainReport, PendingWork, drain_pending};
-    use licoarc::error::Error;
-    use licoarc::state::{
+    use cordinary::error::Error;
+    use cordinary::state::{
         ApplicationEffects, PacketCarrier, PendingId, PendingItem as Item, PlaintextReceiver,
     };
 

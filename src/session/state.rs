@@ -21,13 +21,13 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use licoarc::artifact::VerifiedProtocolLine;
-use licoarc::endpoint::{
+use cordinary::artifact::VerifiedProtocolLine;
+use cordinary::endpoint::{
     CheckpointIntegrityKey, Endpoint, EndpointCheckpoint, EndpointState, Role,
     decode_endpoint_checkpoint,
 };
-use licoarc::provider::Provider;
-use licoarc::state::{AtomicState as SdkAtomicState, KeyCustody, PendingItem as SdkPendingItem};
+use cordinary::provider::Provider;
+use cordinary::state::{AtomicState as SdkAtomicState, KeyCustody, PendingItem as SdkPendingItem};
 
 use crate::ports::{AtomicState, PortFailure, Revision, StateCommit, Versioned};
 use crate::providers::{FileCustody, MemoryState, fs::write_atomic};

@@ -1,7 +1,7 @@
 //! Mailbox-transport integration tests against an in-process Station.
 //!
 //! The fake Station speaks the real wire: TLS-terminated WebSocket, the
-//! `licoarc.mailbox.v1` subprotocol, and the SDK's own CBOR codecs, so every
+//! `cordinary.mailbox.v1` subprotocol, and the SDK's own CBOR codecs, so every
 //! frame the client sees is exactly what a conforming Station produces.
 
 use std::path::PathBuf;
@@ -9,12 +9,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use futures_util::{SinkExt, StreamExt};
-use licoarc::transport::{ClientFrame, StationFrame};
-use licoarc_client::{
+use cordinary::transport::{ClientFrame, StationFrame};
+use cordinary_client::{
     Credentials, Event, HandleToken, LoopExit, MailboxClient, PacketSink, ReconnectPolicy, Spool,
     StationError, SubmitCarrier, Verdict, receive_loop,
 };
+use futures_util::{SinkExt, StreamExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
@@ -28,7 +28,7 @@ struct TempDir(PathBuf);
 
 fn temp_dir() -> TempDir {
     let path = std::env::temp_dir()
-        .join(format!("licoarc-mailbox-test-{}", std::process::id()))
+        .join(format!("cordinary-mailbox-test-{}", std::process::id()))
         .join(format!("{}", rand_u64()));
     std::fs::create_dir_all(&path).unwrap();
     TempDir(path)
@@ -133,7 +133,7 @@ async fn handle_conn(
             if echoes_protocol {
                 response.headers_mut().insert(
                     "Sec-WebSocket-Protocol",
-                    "licoarc.mailbox.v1".parse().unwrap(),
+                    "cordinary.mailbox.v1".parse().unwrap(),
                 );
             }
             Ok(response)
@@ -240,22 +240,24 @@ async fn handle_conn(
                         let frame = match behaviour {
                             Behaviour::Reject => StationFrame::Result {
                                 request_id,
-                                outcome: licoarc::transport::TransportOutcome::Rejected,
-                                failure_class: Some(licoarc::transport::FailureClass::MailboxFull),
+                                outcome: cordinary::transport::TransportOutcome::Rejected,
+                                failure_class: Some(
+                                    cordinary::transport::FailureClass::MailboxFull,
+                                ),
                                 retry_after_ms: None,
                             },
                             Behaviour::Transient => StationFrame::Result {
                                 request_id,
-                                outcome: licoarc::transport::TransportOutcome::Transient,
+                                outcome: cordinary::transport::TransportOutcome::Transient,
                                 failure_class: Some(
-                                    licoarc::transport::FailureClass::InternalUnavailable,
+                                    cordinary::transport::FailureClass::InternalUnavailable,
                                 ),
                                 retry_after_ms: Some(1_000),
                             },
                             Behaviour::DropOnSend => return Ok(()),
                             _ => StationFrame::Result {
                                 request_id,
-                                outcome: licoarc::transport::TransportOutcome::Accepted,
+                                outcome: cordinary::transport::TransportOutcome::Accepted,
                                 failure_class: None,
                                 retry_after_ms: None,
                             },
@@ -523,7 +525,7 @@ async fn a_tls_handshake_failure_is_retryable_io() {
 }
 
 fn dir_path_buf() -> PathBuf {
-    std::env::temp_dir().join("licoarc-mailbox-test-noca.pem")
+    std::env::temp_dir().join("cordinary-mailbox-test-noca.pem")
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -586,8 +588,8 @@ async fn an_unacked_delivery_is_redelivered_on_reconnect() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn receive_loop_stops_on_terminal_errors_without_reconnecting() {
-    use licoarc_client::runtime::LoopExit;
-    use licoarc_client::runtime::receive_loop;
+    use cordinary_client::runtime::LoopExit;
+    use cordinary_client::runtime::receive_loop;
     struct Never;
     impl PacketSink for Never {
         fn accept(&mut self, _sequence: u64, _handle: HandleToken, _packet: &[u8]) -> Verdict {

@@ -23,11 +23,11 @@
 
 use std::path::Path;
 
-use licoarc::artifact::VerifiedProtocolLine;
-use licoarc::endpoint::{self, Endpoint, IdentityPublic, Initiator, Responder, SessionAccept};
-use licoarc::error::{Error, ErrorCode, Stage};
-use licoarc::provider::Provider;
-use licoarc::state::{
+use cordinary::artifact::VerifiedProtocolLine;
+use cordinary::endpoint::{self, Endpoint, IdentityPublic, Initiator, Responder, SessionAccept};
+use cordinary::error::{Error, ErrorCode, Stage};
+use cordinary::provider::Provider;
+use cordinary::state::{
     MlKem768Private, MlKemEncapsulationEntropy, SecretHandle, StagedSecretHandle,
     TrustFacts as TrustFactsPort, X25519Private,
 };
@@ -203,7 +203,7 @@ where
     }
 
     /// Stages one X25519 + one ML-KEM private inside custody and admits the
-    /// resulting [`PrekeyBundle`](licoarc::endpoint::PrekeyBundle), then binds
+    /// resulting [`PrekeyBundle`](cordinary::endpoint::PrekeyBundle), then binds
     /// it to the bootstrap handle.
     ///
     /// The SDK commits the staged-key adoption with the state revision, so a
@@ -518,8 +518,8 @@ where
 mod tests {
     use std::path::PathBuf;
 
-    use licoarc::provider::RustCryptoProvider;
-    use licoarc::state::{ApplicationEffects, PacketCarrier, PlaintextReceiver};
+    use cordinary::provider::RustCryptoProvider;
+    use cordinary::state::{ApplicationEffects, PacketCarrier, PlaintextReceiver};
 
     use super::*;
     use crate::AuthorityInput;
@@ -543,7 +543,7 @@ mod tests {
     fn temp() -> TempDir {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let path = std::env::temp_dir().join(format!(
-            "licoarc-client-session-{}-{}",
+            "cordinary-client-session-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
@@ -555,8 +555,8 @@ mod tests {
     /// tests are `#[ignore]`d on it exactly like the SDK's own admission
     /// tests — `verify.sh` runs them when the variable names a bundle.
     fn authority_line() -> VerifiedProtocolLine {
-        let path = std::env::var_os("LICOARC_AUTHORITY_BUNDLE")
-            .expect("LICOARC_AUTHORITY_BUNDLE must name the pinned authority bundle");
+        let path = std::env::var_os("CORDINARY_AUTHORITY_BUNDLE")
+            .expect("CORDINARY_AUTHORITY_BUNDLE must name the pinned authority bundle");
         let bytes = std::fs::read(path).expect("authority bundle readable");
         AuthorityInput::new(&bytes)
             .admit()
@@ -591,7 +591,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs LICOARC_AUTHORITY_BUNDLE"]
+    #[ignore = "needs CORDINARY_AUTHORITY_BUNDLE"]
     fn pairing_roundtrip_establishes_a_session_and_moves_one_record() {
         let line = authority_line();
         let consumer = EndpointConsumer::new();
@@ -710,7 +710,7 @@ mod tests {
     /// admitted prekey survives, an awaiting initiator resumes, and an
     /// established session keeps serving records after the boundary.
     #[test]
-    #[ignore = "needs LICOARC_AUTHORITY_BUNDLE"]
+    #[ignore = "needs CORDINARY_AUTHORITY_BUNDLE"]
     fn a_reopened_drive_resumes_from_the_last_checkpoint() {
         let line = authority_line();
         let consumer = EndpointConsumer::new();
@@ -850,7 +850,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "needs LICOARC_AUTHORITY_BUNDLE"]
+    #[ignore = "needs CORDINARY_AUTHORITY_BUNDLE"]
     fn a_malformed_submission_and_untrusted_identity_are_refused() {
         let line = authority_line();
         let consumer = EndpointConsumer::new();

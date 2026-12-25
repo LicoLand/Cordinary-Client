@@ -2,10 +2,10 @@
 //! stateful local Station that speaks the real wire.
 //!
 //! The fixture Station is not a canned script: it owns a durable mailbox —
-//! TLS-terminated WebSocket, the `licoarc.mailbox.v1` subprotocol, the SDK's
+//! TLS-terminated WebSocket, the `cordinary.mailbox.v1` subprotocol, the SDK's
 //! own CBOR codecs, stored rows kept until ACK, replay of every unacknowledged
 //! row on reconnect, and the 16-unACKed-DELIVER window the spec fixes
-//! (`docs/protocols/mailbox-transport-v1.md` in LicoArc). What it injects is
+//! (`docs/protocols/mailbox-transport-v1.md` in Cordinary). What it injects is
 //! the environment around that contract: mid-backlog connection loss, a
 //! Station restart with real listener downtime, and a large pre-stored
 //! backlog.
@@ -21,11 +21,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use futures_util::{SinkExt, StreamExt};
-use licoarc::transport::{ClientFrame, StationFrame};
-use licoarc_client::{
+use cordinary::transport::{ClientFrame, StationFrame};
+use cordinary_client::{
     Credentials, HandleToken, LoopExit, PacketSink, ReconnectPolicy, Spool, Verdict, receive_loop,
 };
+use futures_util::{SinkExt, StreamExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, mpsc, watch};
 use tokio_tungstenite::tungstenite::Message;
@@ -44,7 +44,7 @@ fn temp_dir() -> TempDir {
     let mut bytes = [0_u8; 8];
     getrandom::fill(&mut bytes).unwrap();
     let path = std::env::temp_dir()
-        .join(format!("licoarc-soak-test-{}", std::process::id()))
+        .join(format!("cordinary-soak-test-{}", std::process::id()))
         .join(format!("{}", u64::from_be_bytes(bytes)));
     std::fs::create_dir_all(&path).unwrap();
     TempDir(path)
@@ -256,7 +256,7 @@ async fn connection(
         tokio_tungstenite::accept_hdr_async(tls, |_req: &Request, mut response: Response| {
             response.headers_mut().insert(
                 "Sec-WebSocket-Protocol",
-                "licoarc.mailbox.v1".parse().unwrap(),
+                "cordinary.mailbox.v1".parse().unwrap(),
             );
             Ok(response)
         })
@@ -392,7 +392,7 @@ async fn connection(
                             ClientFrame::Send { request_id, .. } => {
                                 let result = StationFrame::Result {
                                     request_id,
-                                    outcome: licoarc::transport::TransportOutcome::Accepted,
+                                    outcome: cordinary::transport::TransportOutcome::Accepted,
                                     failure_class: None,
                                     retry_after_ms: None,
                                 };

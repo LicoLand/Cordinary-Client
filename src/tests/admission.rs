@@ -10,7 +10,7 @@ fn bundle_document(
 ) -> String {
     format!(
         concat!(
-            r#"{{"artifactVersion":"licoarc.bundle.v1","wireId":"licoarc.protocol-line.v1","#,
+            r#"{{"artifactVersion":"cordinary.bundle.v1","wireId":"cordinary.protocol-line.v1","#,
             r#""generation":1,"lifecycle":"{}","definitionStatus":"{}","#,
             r#""sessionEligible":{},"publicationEligible":{},"#,
             r#""digestAlgorithm":"sha256","sources":{{}},"digest":"{}"}}"#,

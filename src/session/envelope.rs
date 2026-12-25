@@ -17,9 +17,9 @@
 
 use std::collections::BTreeMap;
 
-use licoarc::encoding::{self, CborValue};
-use licoarc::endpoint::{self, FirstPacket, SessionAccept};
-use licoarc::protection::MAX_FIRST_PACKET_BYTES;
+use cordinary::encoding::{self, CborValue};
+use cordinary::endpoint::{self, FirstPacket, SessionAccept};
+use cordinary::protection::MAX_FIRST_PACKET_BYTES;
 
 use crate::HandleToken;
 
@@ -201,8 +201,8 @@ impl PairingReply {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use licoarc::endpoint::PrekeyBundle;
-    use licoarc::provider::{
+    use cordinary::endpoint::PrekeyBundle;
+    use cordinary::provider::{
         ML_DSA_65_SIGNATURE_BYTES, ML_KEM_768_CIPHERTEXT_BYTES, ML_KEM_768_PUBLIC_KEY_BYTES,
     };
 
@@ -238,7 +238,7 @@ mod tests {
             initiator_ml_dsa_65_key_id: [24; 32],
             initiator_ed25519_signature: [25; 64],
             initiator_ml_dsa_65_signature: vec![26; ML_DSA_65_SIGNATURE_BYTES],
-            client_confirm_ciphertext: [27; 36],
+            client_confirm_ciphertext: [27; 38],
             client_confirm_tag: [28; 16],
         }
     }
